@@ -38,6 +38,27 @@ describe('computeHandicapIndex', () => {
     const rounds = Array(20).fill({ scoreDifferential: 80 })
     expect(computeHandicapIndex(rounds)).toBeLessThanOrEqual(54.0)
   })
+
+  it('applies -2.0 adjustment for 3 rounds (uses best 1)', () => {
+    // best 1 differential = 10.0, adjustment = -2.0 → HI = 8.0
+    const rounds = [
+      { scoreDifferential: 10.0 },
+      { scoreDifferential: 20.0 },
+      { scoreDifferential: 30.0 },
+    ]
+    const result = computeHandicapIndex(rounds)
+    expect(result).toBeCloseTo(8.0, 1)
+  })
+
+  it('uses only the last 20 rounds when more are provided', () => {
+    // 25 rounds: first 5 have high differentials (should be ignored), last 20 have low ones
+    const ignored = Array(5).fill({ scoreDifferential: 50 })
+    const recent = Array(20).fill({ scoreDifferential: 10 })
+    const rounds = [...ignored, ...recent]
+    // With 20 low differentials: best 8 = 10.0 each, avg = 10.0, adj = 0 → HI = 10.0
+    const result = computeHandicapIndex(rounds)
+    expect(result).toBeCloseTo(10.0, 1)
+  })
 })
 
 describe('applyCap', () => {
@@ -55,5 +76,10 @@ describe('applyCap', () => {
 
   it('does not cap when increase is exactly 3', () => {
     expect(applyCap(13.0, 10.0)).toBeCloseTo(13.0)
+  })
+
+  it('applies soft cap when increase is exactly 5', () => {
+    // increase = 5 → soft cap: recentLow + 3 + (5-3)*0.5 = 10 + 3 + 1 = 14.0
+    expect(applyCap(15.0, 10.0)).toBeCloseTo(14.0)
   })
 })

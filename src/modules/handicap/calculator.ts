@@ -1,7 +1,7 @@
 // Ported from github.com/bri-b-dev/handycap/blob/main/src/utils/calculations.ts
 // WHS/DGV handicap calculation
 
-interface RoundForCalc {
+export interface RoundForCalc {
   scoreDifferential: number
 }
 
