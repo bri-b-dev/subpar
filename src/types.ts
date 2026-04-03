@@ -10,7 +10,24 @@ export type DrillCategory =
   | 'Platz'
   | 'Simulation'
 
-export type MetricType = 'streak' | 'score' | 'count' | 'time' | 'qualitative'
+export type MetricType =
+  | 'streak'
+  | 'score'
+  | 'count'
+  | 'time'
+  | 'qualitative'
+  | 'points_total'
+  | 'sum'
+  | 'dual'
+  | 'series'
+  | 'record'
+  | 'scorecard'
+  | 'binary'
+  | 'comparison'
+  | 'points'
+  | 'corridor_hits'
+  | 'score_vs_par'
+  | 'count_in_time'
 
 export type SessionType = 'free' | 'drill'
 
@@ -19,7 +36,8 @@ export type RoundSource = 'manual' | 'pdf_import'
 export interface DrillMetric {
   type: MetricType
   unit: string
-  evaluationCriteria?: string
+  hcpTargets?: Record<string, HcpTarget>
+  evaluation?: string[]
 }
 
 export type HcpTarget = number | number[] | { radius: string }
@@ -56,7 +74,7 @@ export interface DrillTemplate {
     test: string
     tooEasy: string
   }
-  metric: DrillMetric & { hcpTargets?: Record<string, HcpTarget>; evaluation?: string }
+  metric: DrillMetric
   /** hcpTargets is also surfaced at the top level for convenience (same data as metric.hcpTargets) */
   hcpTargets: Record<string, HcpTarget>
   variants: string[]

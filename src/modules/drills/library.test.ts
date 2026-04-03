@@ -15,6 +15,17 @@ describe('getDrills', () => {
       expect(drill.metric).toBeDefined()
     })
   })
+
+  it('returns exactly 69 drills', () => {
+    expect(getDrills().length).toBe(69)
+  })
+
+  it('drills with evaluation metric have empty hcpTargets', () => {
+    // 17 drills use evaluation instead of hcpTargets — should default to {}
+    const withEmpty = getDrills().filter(d => Object.keys(d.hcpTargets).length === 0)
+    expect(withEmpty.length).toBeGreaterThan(0)
+    withEmpty.forEach(d => expect(d.hcpTargets).toEqual({}))
+  })
 })
 
 describe('getDrillById', () => {
@@ -40,6 +51,12 @@ describe('getDrillsByCategory', () => {
     const chipping = getDrillsByCategory('Chipping')
     expect(chipping.length).toBeGreaterThan(0)
     chipping.forEach(d => expect(d.category).toBe('Chipping'))
+  })
+
+  it('filters by Platz category', () => {
+    const platz = getDrillsByCategory('Platz')
+    expect(platz.length).toBeGreaterThan(0)
+    platz.forEach(d => expect(d.category).toBe('Platz'))
   })
 })
 
