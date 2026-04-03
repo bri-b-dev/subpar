@@ -4,6 +4,8 @@ export function resolveHcpTarget(
   hcpTargets: Record<string, HcpTarget>,
   handicapIndex: number
 ): HcpTarget | null {
+  // Keys use "HIGH-LOW" format (e.g. "54-27" means HI between 27 and 54 inclusive)
+  // Note: negative HIs (scratch/plus players) are not supported by this parser
   for (const [range, target] of Object.entries(hcpTargets)) {
     const [highStr, lowStr] = range.split('-')
     const high = Number(highStr)
@@ -15,7 +17,7 @@ export function resolveHcpTarget(
   return null
 }
 
-export function formatTarget(target: HcpTarget, unit: string): string {
+export function formatTarget(target: HcpTarget, unit = ''): string {
   if (typeof target === 'number') {
     return unit ? `${target} ${unit}` : String(target)
   }

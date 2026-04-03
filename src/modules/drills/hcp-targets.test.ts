@@ -69,6 +69,10 @@ describe('formatTarget', () => {
     expect(formatTarget([7, 8, 9], 'Treffer')).toBe('7–9 Treffer')
   })
 
+  it('formats an array target without unit', () => {
+    expect(formatTarget([7, 8, 9])).toBe('7–9')
+  })
+
   it('formats a qualitative target (ignores unit)', () => {
     expect(formatTarget({ radius: '≤ 8 m' }, 'ignored')).toBe('≤ 8 m')
   })
