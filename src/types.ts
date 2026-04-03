@@ -34,10 +34,12 @@ export interface DrillTemplate {
     location: string
   }
   duration: {
+    /** Total drill duration in minutes */
     hardStop: number
+    /** Timer preset in seconds for individual attempts */
     timerPreset: number
   }
-  difficulty: number
+  difficulty: 1 | 2 | 3 | 4 | 5
   instructions: {
     training: string
     test: string
@@ -60,7 +62,7 @@ export interface TrainingSession {
   hcpAtSession?: number
   feeling: 1 | 2 | 3 | 4 | 5
   notes?: string
-  syncedAt?: string      // ISO timestamp, null = not yet synced
+  syncedAt?: string      // ISO timestamp; undefined = not yet synced
 }
 
 export interface HcpRound {
@@ -73,7 +75,7 @@ export interface HcpRound {
   scoreDifferential: number
   grossScore?: number
   source: RoundSource
-  syncedAt?: string
+  syncedAt?: string      // ISO timestamp; undefined = not yet synced
 }
 
 export interface HcpSnapshot {
