@@ -85,9 +85,9 @@ function rowToRound(row: Record<string, unknown>): HcpRound {
     courseRating: row.course_rating as number,
     slope: row.slope as number,
     scoreDifferential: row.score_differential as number,
-    grossScore: (row.gross_score as number) || undefined,
+    grossScore: (row.gross_score as number) ?? undefined,
     source: row.source as 'manual' | 'pdf_import',
-    syncedAt: (row.synced_at as string) || undefined,
+    syncedAt: (row.synced_at as string) ?? undefined,
   }
 }
 
