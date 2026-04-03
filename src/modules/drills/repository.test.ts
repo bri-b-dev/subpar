@@ -91,6 +91,24 @@ describe('getSessionsByUser', () => {
     expect(sessions[0].resultValue).toBe(8) // parsed back to number
     expect(sessions[0].syncedAt).toBeUndefined()
   })
+
+  it('keeps string resultValue as string when non-numeric', async () => {
+    mockDb.getAllAsync.mockResolvedValueOnce([{
+      id: 'session-str',
+      user_id: 'user-1',
+      date: '2026-04-03',
+      duration_min: 20,
+      type: 'drill',
+      drill_template_id: null,
+      result_value: 'close',  // qualitative result
+      hcp_at_session: null,
+      feeling: 3,
+      notes: null,
+      synced_at: null,
+    }])
+    const sessions = await getSessionsByUser('user-1')
+    expect(sessions[0].resultValue).toBe('close')
+  })
 })
 
 describe('getSessionsForDrill', () => {
