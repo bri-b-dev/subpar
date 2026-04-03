@@ -43,6 +43,7 @@ export default function AddRoundScreen() {
         { text: 'OK', onPress: () => router.back() },
       ])
     } catch (e) {
+      console.error(e)
       Alert.alert('Fehler', 'Runde konnte nicht gespeichert werden.')
     }
   }
@@ -81,6 +82,7 @@ export default function AddRoundScreen() {
         { text: 'OK', onPress: () => router.back() },
       ])
     } catch (e) {
+      console.error(e)
       Alert.alert('Fehler beim Import', 'Bitte "Scoring Record (Detailliert)" PDF verwenden.')
     }
   }
