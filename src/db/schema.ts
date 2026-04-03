@@ -45,5 +45,8 @@ export async function initDb(): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_rounds_user_date
       ON hcp_rounds (user_id, date DESC);
+
+    CREATE INDEX IF NOT EXISTS idx_snapshots_user_date
+      ON hcp_snapshots (user_id, date DESC);
   `)
 }

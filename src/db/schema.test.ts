@@ -11,6 +11,15 @@ jest.mock('expo-sqlite', () => ({
   openDatabaseAsync: jest.fn(() => Promise.resolve(mockDb)),
 }))
 
+// Reset the client singleton and mock call counts between tests
+beforeEach(() => {
+  jest.resetModules()
+  mockDb.execAsync.mockClear()
+  mockDb.runAsync.mockClear()
+  mockDb.getAllAsync.mockClear()
+  mockDb.getFirstAsync.mockClear()
+})
+
 describe('initDb', () => {
   it('executes CREATE TABLE statements without throwing', async () => {
     await expect(initDb()).resolves.not.toThrow()

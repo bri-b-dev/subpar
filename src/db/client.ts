@@ -1,10 +1,10 @@
 import * as SQLite from 'expo-sqlite'
 
-let db: SQLite.SQLiteDatabase | null = null
+let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null
 
-export async function getDb(): Promise<SQLite.SQLiteDatabase> {
-  if (!db) {
-    db = await SQLite.openDatabaseAsync('subpar.db')
+export function getDb(): Promise<SQLite.SQLiteDatabase> {
+  if (!dbPromise) {
+    dbPromise = SQLite.openDatabaseAsync('subpar.db')
   }
-  return db
+  return dbPromise
 }
