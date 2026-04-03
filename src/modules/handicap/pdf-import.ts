@@ -28,7 +28,7 @@ async function extractText(file: File): Promise<string> {
     const content = await page.getTextContent()
     fullText +=
       content.items
-        .map((item: { str?: string }) => item.str ?? '')
+        .map((item) => ('str' in item ? item.str : ''))
         .join(' ') + '\n'
   }
   return fullText
