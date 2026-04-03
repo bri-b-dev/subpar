@@ -7,6 +7,8 @@ export type DrillCategory =
   | 'Bunker'
   | 'Driving Range'
   | 'Technik'
+  | 'Platz'
+  | 'Simulation'
 
 export type MetricType = 'streak' | 'score' | 'count' | 'time' | 'qualitative'
 
@@ -22,12 +24,18 @@ export interface DrillMetric {
 
 export type HcpTarget = number | number[] | { radius: string }
 
+export interface DrillEquipment {
+  balls?: number
+  clubs?: string[]
+  other?: string[]
+}
+
 export interface DrillTemplate {
   id: string
   title: string
   category: DrillCategory
   tags: string[]
-  equipment: string[]
+  equipment: DrillEquipment
   setup: {
     schema: string
     diagram?: string
@@ -39,16 +47,21 @@ export interface DrillTemplate {
     /** Timer preset in seconds for individual attempts */
     timerPreset: number
   }
-  difficulty: 1 | 2 | 3 | 4 | 5
+  difficulty: {
+    base: 1 | 2 | 3 | 4 | 5
+    scale: string
+  }
   instructions: {
     training: string
     test: string
     tooEasy: string
   }
-  metric: DrillMetric
+  metric: DrillMetric & { hcpTargets?: Record<string, HcpTarget>; evaluation?: string }
+  /** hcpTargets is also surfaced at the top level for convenience (same data as metric.hcpTargets) */
   hcpTargets: Record<string, HcpTarget>
-  variants: Array<{ description: string }>
+  variants: string[]
   summary: string
+  zockerTip?: string
 }
 
 export interface TrainingSession {

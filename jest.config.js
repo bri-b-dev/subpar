@@ -7,6 +7,7 @@ module.exports = {
   testMatch: ['**/src/**/*.test.ts', '**/src/**/*.test.tsx'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    '^assets/(.*)$': '<rootDir>/assets/$1',
     '^expo/src/winter/ImportMetaRegistry$': '<rootDir>/__mocks__/expo-import-meta-registry.js',
     '^expo/src/winter$': '<rootDir>/__mocks__/expo-winter.js',
     '^expo/src/winter/runtime$': '<rootDir>/__mocks__/expo-winter.js',
