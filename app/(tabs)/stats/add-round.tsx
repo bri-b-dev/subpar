@@ -20,33 +20,35 @@ export default function AddRoundScreen() {
   async function handleSave() {
     if (!user) return
     const cr = parseFloat(courseRating.replace(',', '.'))
-    const sl = parseInt(slope)
-    const gs = parseInt(grossScore)
+    const sl = parseInt(slope, 10)
+    const gs = parseInt(grossScore, 10)
     if (!courseName || isNaN(cr) || isNaN(sl) || isNaN(gs)) {
       Alert.alert('Bitte alle Felder ausfüllen')
       return
     }
-
-    const sd = computeScoreDifferential(gs, cr, sl)
-    const roundId = Crypto.randomUUID()
-
-    await createRound({
-      id: roundId,
-      userId: user.id,
-      date, courseName,
-      courseRating: cr, slope: sl,
-      scoreDifferential: sd,
-      grossScore: gs,
-      source: 'manual',
-    })
-
-    await updateHandicapSnapshot(user.id)
-    Alert.alert('Gespeichert!', `Score Differential: ${sd.toFixed(1)}`, [
-      { text: 'OK', onPress: () => router.back() },
-    ])
+    try {
+      const sd = computeScoreDifferential(gs, cr, sl)
+      const roundId = Crypto.randomUUID()
+      await createRound({
+        id: roundId,
+        userId: user.id,
+        date, courseName,
+        courseRating: cr, slope: sl,
+        scoreDifferential: sd,
+        grossScore: gs,
+        source: 'manual',
+      })
+      await updateHandicapSnapshot(user.id)
+      Alert.alert('Gespeichert!', `Score Differential: ${sd.toFixed(1)}`, [
+        { text: 'OK', onPress: () => router.back() },
+      ])
+    } catch (e) {
+      Alert.alert('Fehler', 'Runde konnte nicht gespeichert werden.')
+    }
   }
 
   async function handlePdfImport() {
+    if (!user) return
     if (!isWebPlatform()) {
       Alert.alert('PDF-Import', 'PDF-Import ist im Browser verfügbar. Öffne die Web-Version auf subpar.app.')
       return
@@ -56,13 +58,12 @@ export default function AddRoundScreen() {
     if (result.canceled || !result.assets?.[0]) return
 
     const asset = result.assets[0]
-    const response = await fetch(asset.uri)
-    const blob = await response.blob()
-    const file = new File([blob], asset.name, { type: 'application/pdf' })
 
     try {
+      const response = await fetch(asset.uri)
+      const blob = await response.blob()
+      const file = new File([blob], asset.name, { type: 'application/pdf' })
       const rounds = await parsePdf(file)
-      if (!user) return
       for (const r of rounds) {
         await createRound({
           id: Crypto.randomUUID(),

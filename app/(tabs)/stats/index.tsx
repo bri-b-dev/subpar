@@ -15,11 +15,11 @@ export default function StatsScreen() {
 
   useFocusEffect(useCallback(() => {
     if (!user) return
-    getRoundsByUser(user.id).then(setRounds)
+    getRoundsByUser(user.id).then(setRounds).catch(console.error)
     getSnapshotHistory(user.id).then(snaps => {
       setSnapshots(snaps)
       if (snaps.length > 0) setCurrentHI(snaps[snaps.length - 1].handicapIndex)
-    })
+    }).catch(console.error)
   }, [user]))
 
   const chartData = snapshots.map((s, i) => ({ x: i + 1, y: s.handicapIndex }))
