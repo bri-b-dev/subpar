@@ -7,7 +7,6 @@ import { resolveHcpTarget, formatTarget } from '@/modules/drills/hcp-targets'
 import { createSession } from '@/modules/drills/repository'
 import { getLatestSnapshot } from '@/modules/handicap/repository'
 import { useAuthStore } from '@/store/auth-store'
-import type { DrillTemplate } from '@/types'
 
 export default function DrillDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -35,21 +34,25 @@ export default function DrillDetailScreen() {
 
   async function handleLogSession() {
     if (!user) return
-    await createSession({
-      id: Crypto.randomUUID(),
-      userId: user.id,
-      date: new Date().toISOString().split('T')[0],
-      durationMin,
-      type: 'drill',
-      drillTemplateId: drill!.id,
-      resultValue: drill!.metric.type === 'qualitative' ? resultValue : (parseFloat(resultValue) || undefined),
-      hcpAtSession: currentHI ?? undefined,
-      feeling,
-      notes: notes || undefined,
-    })
-    Alert.alert('Gespeichert!', 'Session wurde eingetragen.', [
-      { text: 'OK', onPress: () => router.back() },
-    ])
+    try {
+      await createSession({
+        id: Crypto.randomUUID(),
+        userId: user.id,
+        date: new Date().toISOString().split('T')[0],
+        durationMin,
+        type: 'drill',
+        drillTemplateId: drill!.id,
+        resultValue: drill!.metric.type === 'qualitative' ? resultValue : (isNaN(parseFloat(resultValue)) ? undefined : parseFloat(resultValue)),
+        hcpAtSession: currentHI ?? undefined,
+        feeling,
+        notes: notes || undefined,
+      })
+      Alert.alert('Gespeichert!', 'Session wurde eingetragen.', [
+        { text: 'OK', onPress: () => router.back() },
+      ])
+    } catch (e) {
+      Alert.alert('Fehler', 'Session konnte nicht gespeichert werden.')
+    }
   }
 
   return (

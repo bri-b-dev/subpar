@@ -26,7 +26,7 @@ export default function LibraryScreen() {
         placeholder="Drill suchen..."
         placeholderTextColor="#666"
         value={query}
-        onChangeText={setQuery}
+        onChangeText={text => { setQuery(text); if (text) setActiveCategory(null) }}
       />
 
       <View style={styles.categories}>
