@@ -13,7 +13,10 @@
       "Bash(npm ls:*)",
       "Bash(sed:*)",
       "Bash(grep:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(wc:*)",
+      "Bash(ls /Users/brigittebohm/Workspace/golf/subpar/assets/drills/images/*.svg)",
+      "Bash(ls:*)"
     ]
   }
 }

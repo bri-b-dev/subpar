@@ -2,7 +2,7 @@ import type { DrillTemplate, DrillCategory } from '@/types'
 
 // drills.json is bundled at build time as a static asset
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const rawData = require('assets/drills/drills.json') as Array<
+const rawData = require('../../../assets/drills/drills.json') as Array<
   Omit<DrillTemplate, 'hcpTargets'> & { metric: DrillTemplate['metric'] }
 >
 
