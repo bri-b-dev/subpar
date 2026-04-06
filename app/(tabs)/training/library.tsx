@@ -1,8 +1,12 @@
 import { useState } from 'react'
-import { View, Text, TextInput, FlatList, Pressable, StyleSheet } from 'react-native'
+import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
 import { getDrills, getDrillsByCategory, searchDrills } from '@/modules/drills/library'
 import type { DrillCategory, DrillTemplate } from '@/types'
+import { colors } from '@/theme/colors'
+import { radii, spacing } from '@/theme/spacing'
+import { typography } from '@/theme/typography'
+import { AppTextInput } from '@/theme/components/text-input'
 
 const CATEGORIES: DrillCategory[] = ['Putting', 'Chipping', 'Pitching', 'Bunker', 'Driving Range', 'Technik']
 
@@ -11,20 +15,23 @@ export default function LibraryScreen() {
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<DrillCategory | null>(null)
 
-  const drills = query
-    ? searchDrills(query)
-    : activeCategory
-    ? getDrillsByCategory(activeCategory)
-    : getDrills()
+  let drills: DrillTemplate[]
+  if (query) {
+    drills = searchDrills(query)
+  } else if (activeCategory) {
+    drills = getDrillsByCategory(activeCategory)
+  } else {
+    drills = getDrills()
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Drill-Bibliothek</Text>
+      <Text style={styles.subtitle}>Finde gezielte Drills fuer Range, Platz und Technik.</Text>
 
-      <TextInput
+      <AppTextInput
         style={styles.search}
         placeholder="Drill suchen..."
-        placeholderTextColor="#666"
         value={query}
         onChangeText={text => { setQuery(text); if (text) setActiveCategory(null) }}
       />
@@ -52,7 +59,7 @@ export default function LibraryScreen() {
   )
 }
 
-function DrillCard({ drill, onPress }: { drill: DrillTemplate; onPress: () => void }) {
+function DrillCard({ drill, onPress }: Readonly<{ drill: DrillTemplate; onPress: () => void }>) {
   return (
     <Pressable style={styles.card} onPress={onPress}>
       <View style={styles.cardHeader}>
@@ -66,18 +73,33 @@ function DrillCard({ drill, onPress }: { drill: DrillTemplate; onPress: () => vo
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#1a2e1a', padding: 16 },
-  heading: { fontSize: 24, fontWeight: '800', color: '#fff', marginBottom: 12 },
-  search: { backgroundColor: '#2a3e2a', borderRadius: 8, padding: 12, color: '#fff', marginBottom: 12 },
-  categories: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  chip: { backgroundColor: '#2a3e2a', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
-  chipActive: { backgroundColor: '#4a9040' },
-  chipText: { color: '#a0c080', fontSize: 13 },
-  chipTextActive: { color: '#fff' },
-  card: { backgroundColor: '#2a3e2a', borderRadius: 10, padding: 14, marginBottom: 10 },
+  container: { flex: 1, backgroundColor: colors.background, padding: spacing.md },
+  heading: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.xs },
+  subtitle: { ...typography.subtitle, color: colors.textMuted, marginBottom: spacing.sm },
+  search: { marginBottom: spacing.sm },
+  categories: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.md },
+  chip: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipText: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
+  chipTextActive: { color: colors.accentText },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.sm,
+    marginBottom: spacing.xs,
+  },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  cardTitle: { color: '#fff', fontSize: 15, fontWeight: '700', flex: 1 },
-  cardCategory: { color: '#a0c080', fontSize: 12 },
-  cardSummary: { color: '#ccc', fontSize: 13, marginBottom: 6 },
-  cardMeta: { color: '#888', fontSize: 12 },
+  cardTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '700', flex: 1 },
+  cardCategory: { color: colors.textMuted, fontSize: 12 },
+  cardSummary: { color: colors.textMuted, fontSize: 13, marginBottom: 6 },
+  cardMeta: { color: colors.parHighlight, fontSize: 12, fontWeight: '600' },
 })

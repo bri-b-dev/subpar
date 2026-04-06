@@ -4,6 +4,9 @@ import { useRouter } from 'expo-router'
 import { useAuthStore } from '@/store/auth-store'
 import { getSessionsByUser } from '@/modules/drills/repository'
 import type { TrainingSession } from '@/types'
+import { colors } from '@/theme/colors'
+import { radii, spacing } from '@/theme/spacing'
+import { typography } from '@/theme/typography'
 
 export default function TrainingScreen() {
   const { user } = useAuthStore()
@@ -17,6 +20,7 @@ export default function TrainingScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Training</Text>
+      <Text style={styles.subheading}>Drills, Range und Platz mit klarer Progress-Sicht.</Text>
 
       <Pressable style={styles.ctaButton} onPress={() => router.push('/training/library')}>
         <Text style={styles.ctaText}>+ Session starten</Text>
@@ -45,14 +49,28 @@ export default function TrainingScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#1a2e1a', padding: 16 },
-  heading: { fontSize: 28, fontWeight: '800', color: '#fff', marginBottom: 20 },
-  ctaButton: { backgroundColor: '#4a9040', borderRadius: 12, padding: 18, alignItems: 'center', marginBottom: 24 },
-  ctaText: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  sectionTitle: { fontSize: 16, color: '#a0c080', fontWeight: '600', marginBottom: 12 },
-  empty: { color: '#666', textAlign: 'center', marginTop: 40 },
-  sessionCard: { backgroundColor: '#2a3e2a', borderRadius: 8, padding: 14, marginBottom: 8 },
-  sessionDate: { color: '#a0c080', fontSize: 13 },
-  sessionType: { color: '#fff', fontSize: 15, fontWeight: '600', marginTop: 2 },
-  sessionFeeling: { color: '#f0c040', marginTop: 4 },
+  container: { flex: 1, backgroundColor: colors.background, padding: spacing.md },
+  heading: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.sm },
+  subheading: { ...typography.subtitle, color: colors.textMuted, marginBottom: spacing.lg },
+  ctaButton: {
+    backgroundColor: colors.accent,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+  },
+  ctaText: { color: colors.accentText, ...typography.button },
+  sectionTitle: { fontSize: 16, color: colors.textMuted, fontWeight: '700', marginBottom: spacing.sm },
+  empty: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
+  sessionCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  sessionDate: { color: colors.textMuted, fontSize: 13 },
+  sessionType: { color: colors.textPrimary, fontSize: 15, fontWeight: '600', marginTop: 2 },
+  sessionFeeling: { color: colors.parHighlight, marginTop: 4 },
 })

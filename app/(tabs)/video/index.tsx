@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
-  View, Text, FlatList, Pressable, TextInput, StyleSheet,
+  View, Text, FlatList, Pressable, StyleSheet,
 } from 'react-native'
 import { useRouter, useFocusEffect } from 'expo-router'
 import { useVideoStore } from '@/store/video-store'
@@ -10,6 +10,11 @@ import {
   listVideos,
   VideoFile,
 } from '@/modules/video/file-access'
+import { colors } from '@/theme/colors'
+import { radii, spacing } from '@/theme/spacing'
+import { typography } from '@/theme/typography'
+import { AppTextInput } from '@/theme/components/text-input'
+import { PrimaryButton } from '@/theme/components/primary-button'
 
 const DEFAULT_GARMIN_PATH = '/sdcard/Android/obb/com.garmin.android.apps.golf'
 
@@ -57,9 +62,7 @@ export default function VideoListScreen() {
         <Text style={styles.info}>
           Zum Zugriff auf Garmin-Videos wird die Berechtigung „Alle Dateien verwalten" benötigt.
         </Text>
-        <Pressable style={styles.button} onPress={requestManageExternalStoragePermission}>
-          <Text style={styles.buttonText}>Zugriff einrichten</Text>
-        </Pressable>
+        <PrimaryButton label="Zugriff einrichten" onPress={requestManageExternalStoragePermission} />
       </View>
     )
   }
@@ -72,16 +75,14 @@ export default function VideoListScreen() {
 
       {isEditing ? (
         <View style={styles.editRow}>
-          <TextInput
+          <AppTextInput
             style={styles.input}
             value={editPath}
             onChangeText={setEditPath}
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <Pressable style={styles.smallButton} onPress={handleSavePath}>
-            <Text style={styles.buttonText}>OK</Text>
-          </Pressable>
+          <PrimaryButton label="OK" onPress={handleSavePath} containerStyle={styles.smallButton} />
         </View>
       ) : (
         <Pressable onPress={() => { setEditPath(activePath); setIsEditing(true) }}>
@@ -89,7 +90,7 @@ export default function VideoListScreen() {
         </Pressable>
       )}
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {!!error && <Text style={styles.error}>{error}</Text>}
 
       {!error && videos.length === 0 && (
         <Text style={styles.empty}>Keine Videos gefunden.</Text>
@@ -120,21 +121,27 @@ export default function VideoListScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#1a2e1a', padding: 16 },
-  heading: { fontSize: 28, fontWeight: '800', color: '#fff', marginBottom: 16 },
-  info: { color: '#a0c080', marginBottom: 24, lineHeight: 22 },
-  button: { backgroundColor: '#4a9040', borderRadius: 12, padding: 16, alignItems: 'center' },
-  smallButton: { backgroundColor: '#4a9040', borderRadius: 8, padding: 10, marginLeft: 8 },
-  buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  pathText: { color: '#a0c080', fontSize: 12, marginBottom: 16 },
-  editRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
+  container: { flex: 1, backgroundColor: colors.background, padding: spacing.md },
+  heading: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.md },
+  info: { color: colors.textMuted, marginBottom: spacing.lg, lineHeight: 22 },
+  smallButton: { marginLeft: spacing.xs, marginTop: 0, paddingVertical: 10, paddingHorizontal: 14 },
+  pathText: { color: colors.textMuted, fontSize: 12, marginBottom: spacing.md },
+  editRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
   input: {
-    flex: 1, backgroundColor: '#2a3e2a', color: '#fff',
-    borderRadius: 8, padding: 10, fontSize: 12,
+    flex: 1,
+    fontSize: 12,
+    padding: 10,
   },
-  error: { color: '#ff6060', marginBottom: 12 },
-  empty: { color: '#666', textAlign: 'center', marginTop: 40 },
-  card: { backgroundColor: '#2a3e2a', borderRadius: 8, padding: 14, marginBottom: 8 },
-  cardName: { color: '#fff', fontSize: 15, fontWeight: '600' },
-  cardDate: { color: '#a0c080', fontSize: 12, marginTop: 2 },
+  error: { color: '#FF8F8F', marginBottom: spacing.sm },
+  empty: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  cardName: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
+  cardDate: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
 })

@@ -1,10 +1,13 @@
 import { useCallback, useState } from 'react'
-import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native'
+import { View, Text, Pressable, ScrollView, StyleSheet, Platform } from 'react-native'
 import { useRouter, useFocusEffect } from 'expo-router'
 import { CartesianChart, Line } from 'victory-native'
 import { useAuthStore } from '@/store/auth-store'
 import { getRoundsByUser, getSnapshotHistory } from '@/modules/handicap/repository'
 import type { HcpRound, HcpSnapshot } from '@/types'
+import { colors } from '@/theme/colors'
+import { radii, spacing } from '@/theme/spacing'
+import { typography } from '@/theme/typography'
 
 export default function StatsScreen() {
   const { user } = useAuthStore()
@@ -23,10 +26,11 @@ export default function StatsScreen() {
   }, [user]))
 
   const chartData = snapshots.map((s, i) => ({ x: i + 1, y: s.handicapIndex }))
+  const canRenderNativeChart = Platform.OS !== 'web' && chartData.length > 1
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.heading}>Stats</Text>
+      <Text style={styles.heading}>Handicap</Text>
 
       <View style={styles.hiCard}>
         <Text style={styles.hiLabel}>Aktuelles Handicap</Text>
@@ -34,7 +38,7 @@ export default function StatsScreen() {
         <Text style={styles.hiSub}>{rounds.length} Runden eingetragen</Text>
       </View>
 
-      {chartData.length > 1 && (
+      {canRenderNativeChart && (
         <View style={styles.chartContainer}>
           <Text style={styles.sectionTitle}>Handicap-Verlauf</Text>
           <View style={{ height: 200 }}>
@@ -46,13 +50,22 @@ export default function StatsScreen() {
               {({ points }) => (
                 <Line
                   points={points.y}
-                  color="#4a9040"
+                  color={colors.accent}
                   strokeWidth={2}
                   curveType="linear"
                 />
               )}
             </CartesianChart>
           </View>
+        </View>
+      )}
+
+      {Platform.OS === 'web' && chartData.length > 1 && (
+        <View style={styles.chartFallback}>
+          <Text style={styles.chartFallbackTitle}>Handicap-Verlauf</Text>
+          <Text style={styles.chartFallbackText}>
+            Chart-Ansicht ist im Web-Build derzeit deaktiviert. Bitte mobil in der App öffnen.
+          </Text>
         </View>
       )}
 
@@ -73,18 +86,69 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#1a2e1a', padding: 16 },
-  heading: { fontSize: 28, fontWeight: '800', color: '#fff', marginBottom: 20 },
-  hiCard: { backgroundColor: '#4a9040', borderRadius: 16, padding: 24, marginBottom: 20, alignItems: 'center' },
-  hiLabel: { color: '#c0e0a0', fontSize: 14 },
-  hiValue: { fontSize: 56, fontWeight: '900', color: '#fff' },
-  hiSub: { color: '#c0e0a0', fontSize: 13, marginTop: 4 },
-  chartContainer: { backgroundColor: '#2a3e2a', borderRadius: 12, padding: 8, marginBottom: 16 },
-  sectionTitle: { color: '#a0c080', fontSize: 15, fontWeight: '700', marginBottom: 10, marginTop: 8 },
-  addButton: { backgroundColor: '#2a3e2a', borderRadius: 10, padding: 16, alignItems: 'center', marginBottom: 16 },
-  addText: { color: '#4a9040', fontSize: 16, fontWeight: '700' },
-  roundCard: { backgroundColor: '#2a3e2a', borderRadius: 8, padding: 12, marginBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  roundDate: { color: '#a0c080', fontSize: 12 },
-  roundCourse: { color: '#fff', fontSize: 14, flex: 1, marginHorizontal: 8 },
-  roundDiff: { color: '#f0c040', fontSize: 14, fontWeight: '600' },
+  container: { flex: 1, backgroundColor: colors.background, padding: spacing.md },
+  heading: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.lg },
+  hiCard: {
+    backgroundColor: colors.surfaceElevated,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+    alignItems: 'center',
+  },
+  hiLabel: { color: colors.textMuted, fontSize: 14 },
+  hiValue: { fontSize: 56, fontWeight: '900', color: colors.textPrimary },
+  hiSub: { color: colors.textMuted, fontSize: 13, marginTop: 4 },
+  chartContainer: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.xs,
+    marginBottom: spacing.md,
+  },
+  chartFallback: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  chartFallbackTitle: {
+    color: colors.textMuted,
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: spacing.xs,
+  },
+  chartFallbackText: {
+    color: colors.textPrimary,
+    ...typography.body,
+  },
+  sectionTitle: { color: colors.textMuted, fontSize: 15, fontWeight: '700', marginBottom: spacing.sm, marginTop: spacing.xs },
+  addButton: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  addText: { color: colors.accent, fontSize: 16, fontWeight: '700' },
+  roundCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.sm,
+    marginBottom: spacing.xs,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  roundDate: { color: colors.textMuted, fontSize: 12 },
+  roundCourse: { color: colors.textPrimary, fontSize: 14, flex: 1, marginHorizontal: 8 },
+  roundDiff: { color: colors.parHighlight, fontSize: 14, fontWeight: '600' },
 })

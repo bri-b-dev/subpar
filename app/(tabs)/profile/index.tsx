@@ -2,6 +2,10 @@ import { View, Text, Pressable, StyleSheet, Alert } from 'react-native'
 import { useAuthStore } from '@/store/auth-store'
 import { useSyncStore } from '@/store/sync-store'
 import { syncAll } from '@/sync/sync-service'
+import { colors } from '@/theme/colors'
+import { radii, spacing } from '@/theme/spacing'
+import { typography } from '@/theme/typography'
+import { PrimaryButton } from '@/theme/components/primary-button'
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuthStore()
@@ -31,9 +35,12 @@ export default function ProfileScreen() {
         <Text style={styles.value}>
           {lastSyncAt ? `Zuletzt: ${new Date(lastSyncAt).toLocaleString('de-DE')}` : 'Noch nicht synchronisiert'}
         </Text>
-        <Pressable style={styles.syncButton} onPress={handleSync} disabled={isSyncing}>
-          <Text style={styles.syncText}>{isSyncing ? 'Synchronisiere...' : 'Jetzt synchronisieren'}</Text>
-        </Pressable>
+        <PrimaryButton
+          label={isSyncing ? 'Synchronisiere...' : 'Jetzt synchronisieren'}
+          onPress={handleSync}
+          disabled={isSyncing}
+          containerStyle={styles.syncButton}
+        />
       </View>
 
       <Pressable style={styles.logoutButton} onPress={signOut}>
@@ -44,13 +51,25 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#1a2e1a', padding: 16 },
-  heading: { fontSize: 28, fontWeight: '800', color: '#fff', marginBottom: 24 },
-  card: { backgroundColor: '#2a3e2a', borderRadius: 12, padding: 16, marginBottom: 12 },
-  label: { color: '#a0c080', fontSize: 13, marginBottom: 4 },
-  value: { color: '#fff', fontSize: 15 },
-  syncButton: { backgroundColor: '#4a9040', borderRadius: 8, padding: 12, alignItems: 'center', marginTop: 10 },
-  syncText: { color: '#fff', fontWeight: '600' },
-  logoutButton: { backgroundColor: '#3a1a1a', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 24 },
-  logoutText: { color: '#f06060', fontSize: 15, fontWeight: '600' },
+  container: { flex: 1, backgroundColor: colors.background, padding: spacing.md },
+  heading: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.lg },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  label: { color: colors.textMuted, fontSize: 13, marginBottom: 4 },
+  value: { color: colors.textPrimary, fontSize: 15 },
+  syncButton: { marginTop: spacing.sm },
+  logoutButton: {
+    backgroundColor: colors.dangerSurface,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    alignItems: 'center',
+    marginTop: spacing.lg,
+  },
+  logoutText: { color: '#F08A8A', fontSize: 15, fontWeight: '700' },
 })
