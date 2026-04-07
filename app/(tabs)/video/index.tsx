@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
-  View, Text, FlatList, Pressable, StyleSheet,
+  View, Text, FlatList, Pressable, StyleSheet, Platform,
 } from 'react-native'
 import { useRouter, useFocusEffect } from 'expo-router'
 import { useVideoStore } from '@/store/video-store'
@@ -25,6 +25,7 @@ export default function VideoListScreen() {
   const [isEditing, setIsEditing] = useState(false)
   const [editPath, setEditPath] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const isAndroid = Platform.OS === 'android'
 
   useEffect(() => {
     load()
@@ -36,6 +37,12 @@ export default function VideoListScreen() {
   }, []))
 
   useEffect(() => {
+    if (!isAndroid) {
+      setVideos([])
+      setError(null)
+      return
+    }
+
     if (!isLoaded || !hasPermission) {
       setVideos([])
       return
@@ -45,7 +52,7 @@ export default function VideoListScreen() {
     listVideos(path)
       .then(setVideos)
       .catch(e => setError(`Ordner nicht gefunden: ${(e as Error).message}`))
-  }, [hasPermission, folderPath, isLoaded])
+  }, [hasPermission, folderPath, isLoaded, isAndroid])
 
   const handleSavePath = async () => {
     await setFolderPath(editPath.trim())
@@ -53,7 +60,25 @@ export default function VideoListScreen() {
     setError(null)
   }
 
+  const handleRequestAccess = async () => {
+    const opened = await requestManageExternalStoragePermission()
+    if (!opened) {
+      setError('Dieser Zugriff ist nur auf Android verfuegbar.')
+    }
+  }
+
   if (!isLoaded) return null
+
+  if (!isAndroid) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.heading}>Videos</Text>
+        <Text style={styles.info}>
+          Der direkte Zugriff auf Garmin-Dateien ist nur auf Android verfuegbar. Im Web koennen derzeit keine lokalen Garmin-Dateien geoeffnet werden.
+        </Text>
+      </View>
+    )
+  }
 
   if (!hasPermission) {
     return (
@@ -62,7 +87,7 @@ export default function VideoListScreen() {
         <Text style={styles.info}>
           Zum Zugriff auf Garmin-Videos wird die Berechtigung „Alle Dateien verwalten" benötigt.
         </Text>
-        <PrimaryButton label="Zugriff einrichten" onPress={requestManageExternalStoragePermission} />
+        <PrimaryButton label="Zugriff einrichten" onPress={handleRequestAccess} />
       </View>
     )
   }
