@@ -64,12 +64,13 @@ src/
 ## Design-System
 
 ```
-Hintergrund:  #1a2e1a  (Fairway-Grün, dunkel)
-Akzent:       #4a9040  (Grün, Buttons/aktive Elemente)
-Sekundärtext: #a0c080  (Hellgrün)
-Karten:       #2a3e2a
-Splash/BG:    #07161D
+Splash/BG:    #07161D  (Haupt-Hintergrund)
+Akzent:       #0FA3B1  (Teal, Buttons/aktive Elemente)
+Surface:      #11262F  (Karten, Toolbar-Buttons)
+Sekundärtext: #9FB8C3  (Hellblau-Grau)
 ```
+
+Immer Theme-Tokens aus `src/theme/colors.ts` verwenden — nie Hex-Werte hardcoden.
 
 Tab-Reihenfolge: **Training | Stats | Video | Profil**
 
@@ -89,6 +90,10 @@ Tab-Reihenfolge: **Training | Stats | Video | Profil**
 
 ## Gotchas
 
+- **Web: zweiter Tab (OPFS):** OPFS `createSyncAccessHandle` ist exklusiv per Browser-Spec. `src/db/client.ts` verwendet `navigator.locks` (`ifAvailable: true`) — zweiter Tab wirft `AnotherTabError`, `_layout.tsx` zeigt Hinweis-Screen.
+- **Timer auf Android:** Tick-basierte `setInterval`-Timer frieren ein, wenn Screen aus/App im Hintergrund. Wall-clock-Muster: `endAt = Date.now() + remaining * 1000`; Resync via `AppState`-Listener auf `'active'`.
+- **Multi-User-Sync:** `getUnsyncedSessions` / `getUnsynced` müssen `userId`-Parameter haben — ohne Filter würden alle User-Daten unter dem eingeloggten User gesynct.
+- **Supabase RLS:** `auth.uid() = user_id` (server-verifiziert) ist der echte Security-Layer. Client-seitiger `user_id`-Filter nur für Korrektheit, nicht Sicherheit.
 - **SAF vs. MANAGE_EXTERNAL_STORAGE:** `Android/obb/` und `Android/data/` sind auf Android 11+ vom SAF-Picker ausgeschlossen. Kein `expo-file-system` SAF dort — direkter Pfadzugriff via `MANAGE_EXTERNAL_STORAGE` ist der einzige Weg.
 - **expo-video API:** `useVideoPlayer` + `useEventListener` (nicht `onError`-Prop). Player-Status über `'statusChange'`-Event.
 - **Skia + GestureDetector:** Pan (freehand) und Tap (line/angle/circle) via `Gesture.Exclusive()` kombinieren.
