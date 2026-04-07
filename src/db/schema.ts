@@ -40,6 +40,11 @@ export async function initDb(): Promise<void> {
       handicap_index REAL NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY NOT NULL,
+      value TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_sessions_user_date
       ON training_sessions (user_id, date DESC);
 
