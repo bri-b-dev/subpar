@@ -13,11 +13,73 @@ export interface ImportedRound {
   scoreDifferential: number
 }
 
+type PdfJsPageTextItem = {
+  str?: string
+}
+
+type PdfJsPage = {
+  getTextContent: () => Promise<{ items: PdfJsPageTextItem[] }>
+}
+
+type PdfJsDocument = {
+  numPages: number
+  getPage: (pageNumber: number) => Promise<PdfJsPage>
+}
+
+type PdfJsLib = {
+  GlobalWorkerOptions: {
+    workerSrc: string
+  }
+  getDocument: (source: { data: ArrayBuffer }) => { promise: Promise<PdfJsDocument> }
+}
+
+declare global {
+  interface Window {
+    pdfjsLib?: PdfJsLib
+  }
+}
+
+let pdfJsLoadPromise: Promise<PdfJsLib> | null = null
+
+async function loadPdfJsLib(): Promise<PdfJsLib> {
+  if (globalThis.window === undefined || globalThis.document === undefined) {
+    throw new TypeError('PDF import requires browser environment')
+  }
+
+  if (globalThis.window.pdfjsLib) return globalThis.window.pdfjsLib
+  if (pdfJsLoadPromise) return pdfJsLoadPromise
+
+  pdfJsLoadPromise = new Promise<PdfJsLib>((resolve, reject) => {
+    const existing = document.getElementById('subpar-pdfjs-script') as HTMLScriptElement | null
+    if (existing) {
+      existing.addEventListener('load', () => {
+        if (globalThis.window.pdfjsLib) resolve(globalThis.window.pdfjsLib)
+        else reject(new Error('PDF.js loaded but window.pdfjsLib is missing'))
+      })
+      existing.addEventListener('error', () => reject(new Error('Failed to load PDF.js script')))
+      return
+    }
+
+    const script = document.createElement('script')
+    script.id = 'subpar-pdfjs-script'
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
+    script.async = true
+    script.onload = () => {
+      if (globalThis.window.pdfjsLib) resolve(globalThis.window.pdfjsLib)
+      else reject(new Error('PDF.js loaded but window.pdfjsLib is missing'))
+    }
+    script.onerror = () => reject(new Error('Failed to load PDF.js script'))
+    document.head.appendChild(script)
+  })
+
+  return pdfJsLoadPromise
+}
+
 async function extractText(file: File): Promise<string> {
-  const pdfjsLib = await import('pdfjs-dist')
-  // Use CDN worker to avoid bundling issues
+  const pdfjsLib = await loadPdfJsLib()
+  // Use CDN worker to avoid bundling issues in Expo web
   pdfjsLib.GlobalWorkerOptions.workerSrc =
-    `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
 
   const arrayBuffer = await file.arrayBuffer()
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
@@ -55,8 +117,8 @@ export function parseRoundsFromText(text: string): ImportedRound[] {
     if (!entryMatch) continue
 
     const date = parseDateDe(entryMatch[1])
-    const holes = parseInt(entryMatch[2], 10)
-    const sd = parseFloat(entryMatch[3].replace(',', '.'))
+    const holes = Number.parseInt(entryMatch[2], 10)
+    const sd = Number.parseFloat(entryMatch[3].replace(',', '.'))
 
     // Look ahead up to 4 lines for the course detail line
     for (let j = i + 1; j < Math.min(i + 5, lines.length); j++) {
@@ -67,10 +129,10 @@ export function parseRoundsFromText(text: string): ImportedRound[] {
           holes,
           scoreDifferential: sd,
           courseName: '',  // Not reliably extractable from all PDF formats
-          courseRating: parseFloat(detailMatch[1].replace(',', '.')),
-          slope: parseInt(detailMatch[2], 10),
-          handicapIndex: parseFloat(detailMatch[3].replace(',', '.')),
-          adjustedGrossScore: parseInt(detailMatch[4], 10),
+          courseRating: Number.parseFloat(detailMatch[1].replace(',', '.')),
+          slope: Number.parseInt(detailMatch[2], 10),
+          handicapIndex: Number.parseFloat(detailMatch[3].replace(',', '.')),
+          adjustedGrossScore: Number.parseInt(detailMatch[4], 10),
         })
         break
       }
@@ -86,5 +148,5 @@ export async function parsePdf(file: File): Promise<ImportedRound[]> {
 }
 
 export function isWebPlatform(): boolean {
-  return typeof window !== 'undefined' && typeof window.document !== 'undefined'
+  return globalThis.window?.document !== undefined
 }

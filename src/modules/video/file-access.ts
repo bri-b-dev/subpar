@@ -1,5 +1,6 @@
 import * as FileSystem from 'expo-file-system'
 import * as IntentLauncher from 'expo-intent-launcher'
+import { Platform } from 'react-native'
 
 export const VIDEO_EXTENSIONS = ['.mp4', '.mov']
 
@@ -20,6 +21,8 @@ export function sortByNewest(files: VideoFile[]): VideoFile[] {
 }
 
 export async function checkManageExternalStoragePermission(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true
+
   try {
     await FileSystem.readDirectoryAsync('/sdcard/Android/')
     return true
@@ -28,10 +31,13 @@ export async function checkManageExternalStoragePermission(): Promise<boolean> {
   }
 }
 
-export async function requestManageExternalStoragePermission(): Promise<void> {
+export async function requestManageExternalStoragePermission(): Promise<boolean> {
+  if (Platform.OS !== 'android') return false
+
   await IntentLauncher.startActivityAsync(
     'android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION'
   )
+  return true
 }
 
 export async function listVideos(folderPath: string): Promise<VideoFile[]> {

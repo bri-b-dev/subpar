@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, Alert } from 'react-native'
+import { View, Text, Pressable, ScrollView, StyleSheet, Alert } from 'react-native'
 import { useRouter } from 'expo-router'
 import * as Crypto from 'expo-crypto'
 import * as DocumentPicker from 'expo-document-picker'
@@ -7,6 +7,11 @@ import { createRound, createSnapshot, getRoundsByUser } from '@/modules/handicap
 import { computeScoreDifferential, computeHandicapIndex } from '@/modules/handicap/calculator'
 import { parsePdf, isWebPlatform } from '@/modules/handicap/pdf-import'
 import { useAuthStore } from '@/store/auth-store'
+import { colors } from '@/theme/colors'
+import { radii, spacing } from '@/theme/spacing'
+import { typography } from '@/theme/typography'
+import { AppTextInput } from '@/theme/components/text-input'
+import { PrimaryButton } from '@/theme/components/primary-button'
 
 export default function AddRoundScreen() {
   const { user } = useAuthStore()
@@ -19,10 +24,10 @@ export default function AddRoundScreen() {
 
   async function handleSave() {
     if (!user) return
-    const cr = parseFloat(courseRating.replace(',', '.'))
-    const sl = parseInt(slope, 10)
-    const gs = parseInt(grossScore, 10)
-    if (!courseName || isNaN(cr) || isNaN(sl) || isNaN(gs)) {
+    const cr = Number.parseFloat(courseRating.replace(',', '.'))
+    const sl = Number.parseInt(slope, 10)
+    const gs = Number.parseInt(grossScore, 10)
+    if (!courseName || Number.isNaN(cr) || Number.isNaN(sl) || Number.isNaN(gs)) {
       Alert.alert('Bitte alle Felder ausfüllen')
       return
     }
@@ -90,6 +95,7 @@ export default function AddRoundScreen() {
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.heading}>Runde eintragen</Text>
+      <Text style={styles.subtitle}>Fuege eine neue Runde hinzu oder importiere dein DGV Scoring Record (PDF).</Text>
 
       {[
         { label: 'Datum', value: date, onChangeText: setDate, placeholder: 'YYYY-MM-DD' },
@@ -100,20 +106,17 @@ export default function AddRoundScreen() {
       ].map(field => (
         <View key={field.label}>
           <Text style={styles.label}>{field.label}</Text>
-          <TextInput
+          <AppTextInput
             style={styles.input}
             value={field.value}
             onChangeText={field.onChangeText}
             placeholder={field.placeholder}
-            placeholderTextColor="#666"
             keyboardType={field.keyboardType ?? 'default'}
           />
         </View>
       ))}
 
-      <Pressable style={styles.saveButton} onPress={handleSave}>
-        <Text style={styles.saveText}>Runde speichern</Text>
-      </Pressable>
+      <PrimaryButton label="Runde speichern" onPress={handleSave} containerStyle={styles.saveButton} />
 
       <Pressable style={styles.pdfButton} onPress={handlePdfImport}>
         <Text style={styles.pdfText}>DGV Scoring Record importieren (PDF)</Text>
@@ -134,12 +137,47 @@ async function updateHandicapSnapshot(userId: string) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#1a2e1a', padding: 16 },
-  heading: { fontSize: 24, fontWeight: '800', color: '#fff', marginBottom: 20 },
-  label: { color: '#a0c080', fontSize: 14, marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: '#2a3e2a', borderRadius: 8, padding: 12, color: '#fff', fontSize: 16 },
-  saveButton: { backgroundColor: '#4a9040', borderRadius: 12, padding: 18, alignItems: 'center', marginTop: 24 },
-  saveText: { color: '#fff', fontSize: 17, fontWeight: '700' },
-  pdfButton: { backgroundColor: '#2a3e2a', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 12, marginBottom: 40 },
-  pdfText: { color: '#a0c080', fontSize: 15 },
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+    padding: spacing.md,
+  },
+  heading: {
+    ...typography.title,
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  subtitle: {
+    ...typography.body,
+    color: colors.textMuted,
+    marginBottom: spacing.sm,
+  },
+  label: {
+    color: colors.textMuted,
+    fontSize: 14,
+    marginBottom: 6,
+    marginTop: spacing.sm,
+    fontWeight: '600',
+  },
+  input: {
+    fontSize: 16,
+  },
+  saveButton: {
+    marginTop: spacing.lg,
+  },
+  pdfButton: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    alignItems: 'center',
+    marginTop: spacing.sm,
+    marginBottom: spacing.xl,
+  },
+  pdfText: {
+    color: colors.parHighlight,
+    ...typography.button,
+    textAlign: 'center',
+  },
 })

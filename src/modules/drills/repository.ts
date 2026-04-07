@@ -47,10 +47,11 @@ export async function getSessionsForDrill(
   return rows.map(rowToSession)
 }
 
-export async function getUnsyncedSessions(): Promise<TrainingSession[]> {
+export async function getUnsyncedSessions(userId: string): Promise<TrainingSession[]> {
   const db = await getDb()
   const rows = await db.getAllAsync<Record<string, unknown>>(
-    `SELECT * FROM training_sessions WHERE synced_at IS NULL`
+    `SELECT * FROM training_sessions WHERE synced_at IS NULL AND user_id = ?`,
+    [userId]
   )
   return rows.map(rowToSession)
 }

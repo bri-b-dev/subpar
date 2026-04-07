@@ -32,11 +32,11 @@ export async function getRoundsByUser(userId: string): Promise<HcpRound[]> {
   return rows.map(rowToRound)
 }
 
-export async function getUnsynced(): Promise<HcpRound[]> {
+export async function getUnsynced(userId: string): Promise<HcpRound[]> {
   const db = await getDb()
   const rows = await db.getAllAsync<Record<string, unknown>>(
-    `SELECT * FROM hcp_rounds WHERE synced_at IS NULL`,
-    []
+    `SELECT * FROM hcp_rounds WHERE synced_at IS NULL AND user_id = ?`,
+    [userId]
   )
   return rows.map(rowToRound)
 }

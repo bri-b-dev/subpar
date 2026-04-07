@@ -17,7 +17,7 @@ export async function syncAll(userId: string): Promise<void> {
 }
 
 async function syncHcpRounds(userId: string): Promise<void> {
-  const unsynced = await getUnsyncedRounds()
+  const unsynced = await getUnsyncedRounds(userId)
   if (unsynced.length === 0) return
 
   const rows = unsynced.map(r => ({
@@ -45,7 +45,7 @@ async function syncHcpRounds(userId: string): Promise<void> {
 }
 
 async function syncTrainingSessions(userId: string): Promise<void> {
-  const unsynced = await getUnsyncedSessions()
+  const unsynced = await getUnsyncedSessions(userId)
   if (unsynced.length === 0) return
 
   const rows = unsynced.map(s => ({

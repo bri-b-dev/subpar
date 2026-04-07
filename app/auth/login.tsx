@@ -1,7 +1,13 @@
 import { useState } from 'react'
-import { View, Text, TextInput, Pressable, StyleSheet, Alert } from 'react-native'
+import { View, Text, Pressable, StyleSheet, Alert, KeyboardAvoidingView, Platform, Keyboard, TouchableWithoutFeedback } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useAuthStore } from '@/store/auth-store'
+import { colors } from '@/theme/colors'
+import { spacing, radii } from '@/theme/spacing'
+import { typography } from '@/theme/typography'
+import { BrandLogo } from '@/theme/components/brand-logo'
+import { AppTextInput } from '@/theme/components/text-input'
+import { PrimaryButton } from '@/theme/components/primary-button'
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('')
@@ -23,42 +29,89 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>SubPar</Text>
-      <Text style={styles.subtitle}>Dein Golf-Begleiter</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="E-Mail"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Passwort"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
-      <Pressable style={styles.button} onPress={handleSubmit}>
-        <Text style={styles.buttonText}>{isSignUp ? 'Registrieren' : 'Anmelden'}</Text>
-      </Pressable>
-      <Pressable onPress={() => setIsSignUp(!isSignUp)}>
-        <Text style={styles.link}>
-          {isSignUp ? 'Bereits ein Konto? Anmelden' : 'Neu hier? Registrieren'}
-        </Text>
-      </Pressable>
-    </View>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.container}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={styles.inner}>
+          <View style={styles.bgOrbTop} />
+          <View style={styles.bgOrbBottom} />
+          <View style={styles.header}>
+            <BrandLogo subtitle="Drills, Range, Platz, Handicap, Equipment" />
+            <Text style={styles.subtitle}>Alles mit Fortschritts-Tracking.</Text>
+          </View>
+          
+          <View style={styles.form}>
+            <AppTextInput
+              placeholder="E-Mail"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+            />
+            <AppTextInput
+              placeholder="Passwort"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+            />
+            <PrimaryButton label={isSignUp ? 'Registrieren' : 'Anmelden'} onPress={handleSubmit} />
+            <Pressable onPress={() => setIsSignUp(!isSignUp)}>
+              <Text style={styles.link}>
+                {isSignUp ? 'Bereits ein Konto? Anmelden' : 'Neu hier? Registrieren'}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#1a2e1a' },
-  title: { fontSize: 48, fontWeight: '900', color: '#fff', textAlign: 'center' },
-  subtitle: { fontSize: 16, color: '#a0c080', textAlign: 'center', marginBottom: 40 },
-  input: { backgroundColor: '#fff', borderRadius: 8, padding: 14, marginBottom: 12, fontSize: 16 },
-  button: { backgroundColor: '#4a9040', borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 8 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link: { color: '#a0c080', textAlign: 'center', marginTop: 16 },
+  container: { flex: 1, backgroundColor: colors.background },
+  inner: { flex: 1, justifyContent: 'center', padding: spacing.xl },
+  bgOrbTop: {
+    position: 'absolute',
+    top: -120,
+    right: -100,
+    width: 280,
+    height: 280,
+    borderRadius: 999,
+    backgroundColor: '#0C5F68',
+    opacity: 0.24,
+  },
+  bgOrbBottom: {
+    position: 'absolute',
+    bottom: -140,
+    left: -120,
+    width: 300,
+    height: 300,
+    borderRadius: 999,
+    backgroundColor: colors.parHighlight,
+    opacity: 0.1,
+  },
+  header: { alignItems: 'center', marginBottom: spacing.xxl },
+  subtitle: {
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+    ...typography.subtitle,
+  },
+  form: {
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  link: {
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.lg,
+    ...typography.body,
+    fontWeight: '600',
+  },
 })

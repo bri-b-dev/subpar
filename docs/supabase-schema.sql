@@ -38,10 +38,34 @@ CREATE TABLE hcp_snapshots (
 );
 
 -- Row Level Security
+-- auth.uid() is always the server-verified JWT subject — never client-supplied.
 ALTER TABLE training_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE hcp_rounds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE hcp_snapshots ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Users see own sessions" ON training_sessions FOR ALL USING (auth.uid() = user_id);
-CREATE POLICY "Users see own rounds" ON hcp_rounds FOR ALL USING (auth.uid() = user_id);
-CREATE POLICY "Users see own snapshots" ON hcp_snapshots FOR ALL USING (auth.uid() = user_id);
+-- SELECT / UPDATE / DELETE: only touch own rows
+CREATE POLICY "own sessions: read/modify"
+  ON training_sessions FOR ALL
+  USING (auth.uid() = user_id);
+
+-- INSERT: enforce user_id matches the authenticated caller
+-- (Postgres uses USING as WITH CHECK when not specified, but explicit is safer)
+CREATE POLICY "own sessions: insert"
+  ON training_sessions FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "own rounds: read/modify"
+  ON hcp_rounds FOR ALL
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "own rounds: insert"
+  ON hcp_rounds FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "own snapshots: read/modify"
+  ON hcp_snapshots FOR ALL
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "own snapshots: insert"
+  ON hcp_snapshots FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
