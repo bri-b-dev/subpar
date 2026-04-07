@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { View, Text, Pressable, FlatList, StyleSheet } from 'react-native'
+import { View, Text, FlatList, ScrollView, Pressable, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useAuthStore } from '@/store/auth-store'
 import { getSessionsByUser } from '@/modules/drills/repository'
@@ -7,6 +7,23 @@ import type { TrainingSession } from '@/types'
 import { colors } from '@/theme/colors'
 import { radii, spacing } from '@/theme/spacing'
 import { typography } from '@/theme/typography'
+import { PrimaryButton } from '@/theme/components/primary-button'
+
+const SESSION_TYPE_LABEL: Record<string, string> = {
+  free: 'Freie Session',
+}
+
+function StarRating({ feeling }: { feeling: number }) {
+  return (
+    <Text style={styles.stars}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Text key={i} style={i < feeling ? styles.starFilled : styles.starEmpty}>
+          {i < feeling ? '★' : '☆'}
+        </Text>
+      ))}
+    </Text>
+  )
+}
 
 export default function TrainingScreen() {
   const { user } = useAuthStore()
@@ -18,59 +35,80 @@ export default function TrainingScreen() {
   }, [user])
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.heading}>Training</Text>
-      <Text style={styles.subheading}>Drills, Range und Platz mit klarer Progress-Sicht.</Text>
 
-      <Pressable style={styles.ctaButton} onPress={() => router.push('/training/library')}>
-        <Text style={styles.ctaText}>+ Session starten</Text>
-      </Pressable>
+      <PrimaryButton
+        label="+ Session starten"
+        onPress={() => router.push('/training/library')}
+        containerStyle={styles.cta}
+      />
 
       <Text style={styles.sectionTitle}>Letzte Sessions</Text>
       {sessions.length === 0 ? (
-        <Text style={styles.empty}>Noch keine Sessions. Leg los!</Text>
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyIcon}>⛳</Text>
+          <Text style={styles.emptyText}>Noch keine Sessions — leg los!</Text>
+        </View>
       ) : (
-        <FlatList
-          data={sessions}
-          keyExtractor={s => s.id}
-          renderItem={({ item }) => (
-            <View style={styles.sessionCard}>
+        sessions.map(item => (
+          <Pressable
+            key={item.id}
+            style={({ pressed }) => [styles.sessionCard, pressed && styles.sessionCardPressed]}
+          >
+            <View style={styles.sessionAccent} />
+            <View style={styles.sessionBody}>
+              <View style={styles.sessionRow}>
+                <Text style={styles.sessionType}>
+                  {item.type === 'free' ? 'Freie Session' : (SESSION_TYPE_LABEL[item.drillTemplateId ?? ''] ?? 'Drill')}
+                </Text>
+                <StarRating feeling={item.feeling} />
+              </View>
               <Text style={styles.sessionDate}>{item.date}</Text>
-              <Text style={styles.sessionType}>
-                {item.type === 'free' ? 'Freie Session' : item.drillTemplateId ?? 'Drill'}
-              </Text>
-              <Text style={styles.sessionFeeling}>{'★'.repeat(item.feeling)}</Text>
             </View>
-          )}
-        />
+          </Pressable>
+        ))
       )}
-    </View>
+    </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, padding: spacing.md },
-  heading: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.sm },
-  subheading: { ...typography.subtitle, color: colors.textMuted, marginBottom: spacing.lg },
-  ctaButton: {
-    backgroundColor: colors.accent,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    alignItems: 'center',
-    marginBottom: spacing.lg,
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.md, paddingBottom: spacing.xl },
+  heading: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.lg },
+  cta: { marginBottom: spacing.xl },
+  sectionTitle: {
+    fontSize: 12,
+    color: colors.textMuted,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    marginBottom: spacing.sm,
   },
-  ctaText: { color: colors.accentText, ...typography.button },
-  sectionTitle: { fontSize: 16, color: colors.textMuted, fontWeight: '700', marginBottom: spacing.sm },
-  empty: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
+  emptyState: { alignItems: 'center', paddingVertical: spacing.xl },
+  emptyIcon: { fontSize: 32, marginBottom: spacing.sm },
+  emptyText: { color: colors.textMuted, fontSize: 15 },
   sessionCard: {
     backgroundColor: colors.surface,
-    borderRadius: radii.sm,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.sm,
     marginBottom: spacing.xs,
+    flexDirection: 'row',
+    overflow: 'hidden',
   },
-  sessionDate: { color: colors.textMuted, fontSize: 13 },
-  sessionType: { color: colors.textPrimary, fontSize: 15, fontWeight: '600', marginTop: 2 },
-  sessionFeeling: { color: colors.parHighlight, marginTop: 4 },
+  sessionCardPressed: { opacity: 0.7 },
+  sessionAccent: {
+    width: 3,
+    backgroundColor: colors.accent,
+    borderRadius: 2,
+  },
+  sessionBody: { flex: 1, padding: spacing.sm },
+  sessionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sessionType: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
+  sessionDate: { color: colors.textMuted, fontSize: 12, marginTop: 3 },
+  stars: { flexDirection: 'row' },
+  starFilled: { color: colors.parHighlight, fontSize: 13 },
+  starEmpty: { color: colors.border, fontSize: 13 },
 })
